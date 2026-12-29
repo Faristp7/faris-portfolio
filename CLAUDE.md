@@ -15,16 +15,19 @@ There is no test suite.
 
 ## Architecture
 
-Single-page portfolio on **Next.js 16 (App Router)**, **React 19**, **TypeScript**. It is a port of a hand-written static site (`../index.html`, `../css/styles.css`, `../js/*.js`) and must render identically to it.
+Single-page portfolio on **Next.js 16 (App Router)**, **React 19**, **TypeScript**. One long page read top to bottom, designed phone first (most visitors are on mobile).
 
-- `app/page.tsx`: a server component that composes the page from `components/site/*`, then renders `<Experience />` last.
-- `components/site/`: one file per part of the original `index.html` body (sprite, loader, rooms, dock, menu, scene (hero + 01 About), skills, projects, experience (`ExperienceChapter`), resume, contact, footer, case-studies, hello, cursor, toast). This is plain server-rendered markup with no state or handlers. Classes, ids, `data-*`, `aria-*` and whitespace between inline elements (`{" "}`) mirror the static HTML exactly. The behaviour code looks elements up by those attributes, so keep them in step. Images are plain `<img>`/`<video>` (not `next/image`), with root-absolute paths (`/assets/...`, `/resume.pdf`), including paths in `data-src`.
-- `components/experience.tsx` (`"use client"`): starts the behaviour in `lib/experience/*` (a port of `js/main.js` + `js/rooms.js`: GSAP, ScrollTrigger, Lenis) in a `useEffect`.
-- `app/layout.tsx`: metadata/viewport through the Metadata API, preloads through `react-dom`'s `preload()`, the pre-paint inline script (adds `js`/`motion`/`is-loading`/`is-entered` classes to `<html>`, hence `suppressHydrationWarning`) and the JSON-LD.
-- `app/robots.ts` and `app/sitemap.ts` mirror the static `robots.txt` / `sitemap.xml`.
+- `lib/content.ts`: everything the page says (socials, chapters, skills, projects, archive, roles) and the contact settings (`formEndpoint`, `calendarUrl`). Edit copy here, not in the components.
+- `app/page.tsx`: a server component that composes the page from `components/site/*`.
+- `components/site/`: `hero` (the poster and introduction), `about` (01 About, 02 Skills), `projects` (03), `closing` (04 Experience, 05 Resume, 06 Contact, footer). These are server-rendered markup. What needs state is a small client component of its own: `nav` (the dock at the foot of the screen and the index menu), `film`, `archive` (toggle and search), `dialogs` (case studies, Say Hello form, toast). Dialogs are opened from anywhere by `data-open-case="<id>"`, `data-open-hello` or `data-schedule`.
+- `components/motion.tsx` (`"use client"`): all scroll-linked motion (GSAP ScrollTrigger; Lenis smooth scrolling for mouse and trackpad only). It finds elements by `data-*` attributes (`data-split`, `data-scrub-words`, `data-rise`, `data-stretch`, `data-pcard`, `data-count`, `data-timeline`, `data-marquee`, `data-progress`), listed at the top of the file. Motion is an enhancement: the page must stay complete without it, and none of it runs under `prefers-reduced-motion`. Nothing is pinned by script; stacking uses `position: sticky`.
+- `app/layout.tsx`: metadata/viewport, fonts through `next/font/google` (Archivo with its width axis, JetBrains Mono for labels), the portrait preload and the JSON-LD.
+- Images are plain `<img>`/`<video>` with hand-made `srcSet`s and root-absolute paths (`/assets/...`, `/resume.pdf`).
 
 ### Styling
 
-`app/globals.css` is the static design's `styles.css` verbatim, with only its `url()`s made root-absolute. **There is no Tailwind on the page.** Do not add `@import "tailwindcss"`, because its preflight would change the design. `postcss.config.mjs` still lists `@tailwindcss/postcss`, which does nothing without the import. The font (Jost) is self-hosted at `public/fonts/jost.woff2`.
+`app/globals.css` is plain CSS, written phone first with the wider layouts at the end (`min-width: 600px / 900px / 1040px`). Three colours (bone, ink, signal orange) and one typeface used across its width axis. **There is no Tailwind on the page.** Do not add `@import "tailwindcss"`, because its preflight would change the design. `postcss.config.mjs` still lists `@tailwindcss/postcss`, which does nothing without the import.
+
+On phones: keep touch targets at 44px or more, keep form inputs at 16px (iOS zooms otherwise), use `svh`/`dvh` and the safe-area insets, and leave room for the dock (`--dock-clear`). The name is sized to span the screen by `--t-name` (FARIS is 2.113em wide at Archivo's narrowest, heaviest setting).
 
 `components/ui/` and `hooks/` hold leftover shadcn/ui primitives that the page doesn't use. Treat them as third-party.

@@ -1,6 +1,11 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 import { preload } from "react-dom";
+
+/* One family across its width axis (62 condensed to 125 extended), plus a mono for labels */
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], display: "swap", variable: "--font-archivo" });
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500"], display: "swap", variable: "--font-mono" });
 
 const ogDescription =
   "Full Stack Developer based in Dubai, UAE. Specializing in React, Next.js, TypeScript, and Node.js — building fast, accessible digital products.";
@@ -66,36 +71,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#e3e7ec",
+  themeColor: "#dcd8cc",
   colorScheme: "light",
 };
-
-/* Kept verbatim from the static index.html and inlined in <head> (not next/script) so it runs
-   before first paint. */
-const prePaint = `
-    /* State classes, set before first paint. Motion is an enhancement; the page is complete without it.
-         js          scripting is available
-         motion      the visitor has not asked for reduced motion
-         is-loading  first visit of this session: the title card is up (not for a link into a chapter)
-         is-entered  the page itself may play its opening
-       The title card is only worth showing when the scripts are quick. If they have not run within
-       1.8 seconds (a slow connection, or none at all) the page opens without it; until the scripts
-       do arrive each chapter simply has its own background colour instead of being flooded by the
-       travelling dot. */
-    (function (root) {
-      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var seen = location.hash.length > 1;
-      try { seen = seen || sessionStorage.getItem('faris:seen') === '1'; } catch (e) {}
-      root.classList.add('js');
-      if (reduce) root.classList.add('is-entered');
-      else root.classList.add('motion', seen ? 'is-entered' : 'is-loading');
-      setTimeout(function () {
-        if (window.__farisReady) return;
-        root.classList.remove('is-loading');
-        root.classList.add('is-entered');
-      }, 1800);
-    })(document.documentElement);
-  `;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -133,22 +111,19 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Preloads go through ReactDOM's resource API: a <link rel="preload"> element in <head> is
+  // Preloaded through ReactDOM's resource API: a <link rel="preload"> element in <head> is
   // emitted twice by React 19 (once hoisted as a resource, once as the element).
-  preload("/fonts/jost.woff2", { as: "font", type: "font/woff2", crossOrigin: "" });
   preload("/assets/portrait/faris-1086.webp", {
     as: "image",
     type: "image/webp",
     imageSrcSet: "/assets/portrait/faris-720.webp 720w, /assets/portrait/faris-1086.webp 1086w",
-    imageSizes: "(min-width: 560px) and (min-height: 340px) and (min-aspect-ratio: 5/4) 68vh, 116vw",
+    imageSizes: "(min-width: 900px) 62vh, 100vw",
     fetchPriority: "high",
   });
 
   return (
-    // The pre-paint script adds state classes to <html> before React hydrates.
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${archivo.variable} ${mono.variable}`}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: prePaint }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body>{children}</body>
