@@ -147,22 +147,22 @@ export const archive: ArchiveRow[] = [
 
 export const roles = [
   {
-    period: "2025 — Present",
-    company: "Accore Labs",
-    title: "Full Stack Developer",
-    desc: "Building a high-performance financial analytics platform for enterprise clients in Dubai.",
+    period: "Jul 2026 — Present",
+    company: "Kaizen Star",
+    title: "Full Stack Engineer",
+    desc: "Building and shipping full-stack web applications end-to-end, on-site with the team in Kochi, Kerala.",
   },
   {
-    period: "2023 — 2025",
+    period: "Dec 2025 — May 2026",
+    company: "AccoreLab",
+    title: "Software Developer",
+    desc: "Built a high-performance financial analytics platform for enterprise clients in Dubai, working remotely.",
+  },
+  {
+    period: "Feb 2024 — Dec 2025",
     company: "Diffrenz Business Solutions",
-    title: "Full Stack Developer",
-    desc: "Engineered a scalable car rental booking platform serving users across Dubai.",
-  },
-  {
-    period: "2021 — 2023",
-    company: "Freelancer",
-    title: "Full Stack Developer",
-    desc: "Delivered full-stack solutions end-to-end, modernized legacy systems, and shipped refined UI/UX experiences.",
+    title: "Full Stack Engineer",
+    desc: "Led frontend development for the Dollar and Thrifty car rental platforms, serving 10,000+ monthly users across 12+ modules integrated with 6 backend microservices.",
   },
 ] as const;
 

@@ -96,7 +96,7 @@ const jsonLd = {
     "Framer Motion",
     "TanStack Query",
   ],
-  worksFor: { "@type": "Organization", name: "Accore Labs" },
+  worksFor: { "@type": "Organization", name: "Kaizen Star Technologies LLC" },
   address: { "@type": "PostalAddress", addressLocality: "Dubai", addressCountry: "AE" },
   sameAs: [
     "https://github.com/faristp7",
