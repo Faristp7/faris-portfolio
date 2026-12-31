@@ -192,6 +192,31 @@ section, .intro, .footer { position: relative; background: var(--bg); color: var
 .round-btn:active { transform: scale(.92); }
 @media (hover: hover) { .round-btn:hover { background: var(--signal); color: var(--ink); } }
 
+/* a download link (data-download): a fill runs across it while the arrow drops, then it reads
+   Downloaded with a tick. components/site/letter.tsx sets data-dl to "going", then "done" */
+.dl { position: relative; overflow: hidden; }
+.dl::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: rgb(13 13 12 / .16);
+  transform: scaleX(0); transform-origin: 0 50%;
+}
+.dl[data-dl] { pointer-events: none; }
+.dl__icon, .dl__text { position: relative; display: grid; overflow: hidden; }
+.dl__text { padding-block: .2em; }
+.dl__icon > *, .dl__text > * { grid-area: 1 / 1; transition: transform .55s var(--ease-out), opacity .3s; }
+.dl__icon > :last-child, .dl__text > :last-child { transform: translateY(120%); opacity: 0; }
+.dl[data-dl="done"] .dl__icon > :first-child, .dl[data-dl="done"] .dl__text > :first-child { transform: translateY(-120%); opacity: 0; }
+.dl[data-dl="done"] .dl__icon > :last-child, .dl[data-dl="done"] .dl__text > :last-child { transform: none; opacity: 1; }
+.dl[data-dl="going"]::before { transform: scaleX(1); transition: transform 1.1s var(--ease-io); }
+.dl[data-dl="done"]::before { transform: scaleX(1); opacity: 0; transition: opacity .5s; }
+@media (prefers-reduced-motion: no-preference) {
+  .dl[data-dl="going"] .dl__icon > :first-child { animation: dl-drop .55s var(--ease-io) 2; }
+}
+@keyframes dl-drop {
+  45% { transform: translateY(120%); }
+  46% { transform: translateY(-120%); }
+}
+
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tags li { padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; }
 
@@ -631,6 +656,67 @@ dialog::backdrop { background: rgb(13 13 12 / .6); -webkit-backdrop-filter: blur
 .hello__status:empty { display: none; }
 .hello__send { width: 100%; }
 
+/* the resume, opened like a letter. The resting state below is the finished one (the page on
+   a dark shade); the envelope only exists while components/site/letter.tsx plays it in */
+.letter {
+  --bg: var(--ink); --fg: var(--bone);
+  --ew: min(58vw, 40svh, 300px); /* the envelope: a pocket that holds the page unfolded */
+  --eh: calc(var(--ew) * 1.4);
+}
+.letter[open] { position: fixed; inset: 0; width: 100%; height: 100dvh; overflow: hidden; background: transparent; animation: none; }
+.letter::backdrop { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
+.letter__shade { position: absolute; inset: 0; background: rgb(13 13 12 / .78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.letter__scroll {
+  position: absolute; inset: 0; z-index: 2;
+  overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: max(76px, calc(env(safe-area-inset-top) + 68px)) 12px calc(max(14px, env(safe-area-inset-bottom)) + 84px);
+}
+.letter__sheet {
+  width: min(860px, 100%); aspect-ratio: 1800 / 2329; margin-inline: auto;
+  border-radius: 6px; overflow: hidden; background: #fff;
+  box-shadow: 0 1px 0 rgb(255 255 255 / .5) inset, 0 30px 80px rgb(0 0 0 / .5);
+  cursor: zoom-in;
+}
+.letter__sheet img { width: 100%; height: auto; -webkit-user-select: none; user-select: none; }
+.letter[data-zoom] .letter__sheet { width: 860px; cursor: zoom-out; }
+.letter__close { position: absolute; z-index: 5; top: max(14px, env(safe-area-inset-top)); right: 14px; background: var(--bone); color: var(--ink); }
+.letter__bar {
+  position: absolute; z-index: 5; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex; justify-content: center; gap: 8px; padding-inline: 12px;
+  pointer-events: none;
+}
+.letter__bar .btn { pointer-events: auto; box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
+
+.env { display: none; }
+.letter[data-anim] .env {
+  display: block; position: absolute; pointer-events: none;
+  left: calc(50% - var(--ew) / 2); top: calc(57% - var(--eh) / 2);
+  width: var(--ew); height: var(--eh);
+  border-radius: calc(var(--ew) * .035);
+  will-change: transform;
+}
+.letter[data-anim] .letter__scroll { overflow: hidden; }
+.letter[data-anim] .letter__sheet { will-change: transform; cursor: default; }
+.env--back { z-index: 1; background: #bdb9ab; box-shadow: 0 30px 70px rgb(0 0 0 / .45); }
+.env--front {
+  z-index: 3; color: var(--ink);
+  background: linear-gradient(#dfdcd1, var(--bone) 34%);
+  clip-path: polygon(0 5%, 50% 13%, 100% 5%, 100% 100%, 0 100%);
+  padding: 0 calc(var(--ew) * .09) calc(var(--ew) * .09); align-content: end;
+}
+.letter[data-anim] .env--front { display: grid; gap: .5em; }
+.env--front .micro { font-size: calc(var(--ew) * .034); color: #5d5b53; }
+.env__name { font: 800 calc(var(--ew) * .2)/.8 var(--font); font-stretch: 62%; text-transform: uppercase; }
+.letter[data-anim] .env--flap { z-index: 4; height: calc(var(--eh) * .37); perspective: 900px; border-radius: 0; }
+.env__lid { position: absolute; inset: 0; transform-origin: 50% 0; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .22)); will-change: transform; }
+.env__lid i { position: absolute; inset: 0; border-radius: calc(var(--ew) * .035) calc(var(--ew) * .035) 0 0; background: #e4e1d7; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.env__seal {
+  position: absolute; left: 50%; bottom: 0; width: 20%; aspect-ratio: 1; transform: translate(-50%, 38%);
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--signal); color: var(--ink);
+  font: 800 calc(var(--ew) * .11)/1 var(--font); font-stretch: 62%;
+}
+
 .toast {
   position: fixed; z-index: 90; left: 12px; right: 12px; top: max(12px, env(safe-area-inset-top));
   max-width: 420px; margin-inline: auto; padding: 16px 18px;
@@ -726,6 +812,11 @@ dialog::backdrop { background: rgb(13 13 12 / .6); -webkit-backdrop-filter: blur
   .hello__send { width: auto; justify-self: start; }
   .case__body { grid-template-columns: 1.3fr 1fr; column-gap: 56px; padding: 36px 20px 44px; }
   .case__next { padding: 28px 32px; }
+
+  .letter__scroll { padding-top: 40px; }
+  .letter__sheet, .letter[data-zoom] .letter__sheet { cursor: default; }
+  .letter__zoom { display: none; }
+  .letter__close { top: 20px; right: 20px; }
 
   .menu__links { grid-template-columns: 1fr 1fr; column-gap: 48px; }
   .menu__close { width: auto; padding-inline: 40px; align-self: flex-end; }

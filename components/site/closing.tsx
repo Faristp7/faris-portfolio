@@ -54,11 +54,11 @@ export function Resume() {
             <div><dt>Technologies</dt><dd data-count="15" data-suffix="+">15+</dd></div>
           </dl>
           <div className="cv__actions">
-            <a className="btn btn--accent" href="/resume.pdf" download="Faris-Full-Stack-Developer.pdf">
-              <Icon name="download" />
-              <span>Download PDF</span>
+            <a className="btn btn--accent dl" href="/resume.pdf" download="Faris-Full-Stack-Developer.pdf" data-download="">
+              <span className="dl__icon"><Icon name="download" /><Icon name="check" /></span>
+              <span className="dl__text"><span>Download PDF</span><span aria-hidden="true">Downloaded</span></span>
             </a>
-            <a className="btn btn--line" href="/resume.pdf" target="_blank" rel="noopener noreferrer">
+            <a className="btn btn--line" href="/resume.pdf" data-open-resume="">
               <span>View Online</span>
               <Icon name="arrow-ur" />
             </a>

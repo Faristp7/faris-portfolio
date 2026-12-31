@@ -3,11 +3,12 @@ import { About, Skills } from "@/components/site/about";
 import { Contact, Experience, Footer, Resume } from "@/components/site/closing";
 import { Dialogs } from "@/components/site/dialogs";
 import { Hero } from "@/components/site/hero";
+import { Letter } from "@/components/site/letter";
 import { Nav } from "@/components/site/nav";
 import { Projects } from "@/components/site/projects";
 
 /* The whole page, read from top to bottom. The sections are server-rendered markup; what needs
-   state is a small client component of its own (Nav, Film, Archive, Dialogs), and <Motion />
+   state is a small client component of its own (Nav, Film, Archive, Dialogs, Letter), and <Motion />
    attaches the scroll-linked motion to the markup by its data-* attributes. */
 export default function Home() {
   return (
@@ -31,6 +32,7 @@ export default function Home() {
 
       <Nav />
       <Dialogs />
+      <Letter />
       <Motion />
     </>
   );
